@@ -1,15 +1,15 @@
-# AllThePlaces 日本の施設
+# AllThePlaces の施設
 
-チェーン店・郵便局・ATM・自動販売機など、全国約 84 万件の施設の位置を、SQL で集計・地図表示できるテーブルにしたデータセットです。コンビニ・ドラッグストア・ファストフード・ガソリンスタンド・携帯ショップなど、チェーンの店舗はブランドごとに公式の店舗一覧とほぼ同じ件数があります。
+チェーン店・郵便局・ATM・自動販売機など、世界の施設を SQL で集計・地図表示できるデータセットです。日本の施設を使う分析には、国内向けの `places.place` を利用できます。
 
 ## 出典と利用条件
 
-[AllThePlaces](https://www.alltheplaces.xyz/) が公開している施設データのうち、日本の施設を加工しています。AllThePlaces は、チェーンごとのスパイダー（各社の公式サイトの店舗検索を読むプログラム）を有志が書き、毎週すべてを実行して結果を配布しているオープンソースのプロジェクトです。元のデータは各社が公式サイトに掲載している店舗情報です。
+[AllThePlaces](https://www.alltheplaces.xyz/) が毎週公開する施設データを加工しています。AllThePlaces は、各社の公式サイトの店舗検索をスパイダーで読み、取得結果をまとめて配布しています。
 
 - データは [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) で提供されています。スパイダーのソースコードは [MIT ライセンス](https://github.com/alltheplaces/alltheplaces/blob/master/LICENSE)です
-- Queria は、日本の施設の取り出しと、タグを列に平坦化する加工を行っています
+- Queria は、タグを列に変換し、世界表と日本向けのテーブルを作成しています
 
-最新の実行から、次の施設を取り出しています。全国で約 84 万件、スパイダーは約 270、ブランドは約 390 です。
+日本向けのテーブルには、次の施設を取り出しています。
 
 - 日本向けのスパイダー（名前が `_jp` で終わるもの）の全件
 - 複数の国を回るスパイダー（ユニクロ、サイゼリヤ、ツルハドラッグなど）のうち、国コードが JP の施設
@@ -20,6 +20,7 @@
 | --- | --- |
 | `places.place` | 1 行が 1 施設。ブランド（名前と Wikidata ID）、店舗名、店舗番号、施設の種類、住所、電話番号、営業時間、位置 |
 | `places.raw_place` | `place` と同じ施設を、OpenStreetMap のタグのまま JSON で持つ |
+| `places.place_world` | 配布ファイルに収録された世界の施設。国・地域コード、名称、ブランド、住所、営業時間、閉店情報、座標、配布ファイルの URL と実行 ID を持つ |
 
 ## 使い方
 
@@ -34,7 +35,21 @@ ORDER BY places DESC
 LIMIT 10;
 ```
 
-## 収録範囲の注意
+世界表から、フランスの座標付きの飲食店を取得する:
+
+```sql
+SELECT place_id, name, city, lat, lon, run_id, source_url
+FROM alltheplaces.places.place_world
+WHERE country = 'FR'
+  AND category_key = 'amenity'
+  AND category = 'restaurant'
+  AND geometry IS NOT NULL
+LIMIT 20;
+```
+
+世界表は、名称、ブランド、運営者、施設の種類のいずれかがある行を収録します。住所だけの行は含めません。同じスパイダーが同じ ID を複数回出したときは先頭の1件を残します。同じ施設を異なるスパイダーが収録した場合は、別の行として残ります。配布元に有効な点座標がない施設は緯度・経度・位置が NULL です。国・地域コードは配布元の `addr:country` を使い、英字2文字の形式に合わない値は NULL にします。配布元による推定を含む場合があります。各項目の意味は [AllThePlaces のデータ形式](https://github.com/alltheplaces/alltheplaces/blob/master/DATA_FORMAT.md)をご覧ください。
+
+## 日本向けテーブルの収録範囲
 
 - 自動販売機・郵便ポスト・ATM・公衆電話・AED・シェアサイクルのポート・駐輪場・駐車場・証明写真機・宅配ロッカー・コインロッカー・充電スタンドは `is_unattended` が true で、全体の約 7 割（約 60 万件）を占めます。店舗として数えるときは `WHERE NOT is_unattended` で除いてください
 - 残る約 24 万件の上位は、コンビニ（shop=convenience、約 5.7 万）、郵便局（約 2.9 万）、薬局（約 2.2 万）、ファストフード（約 1.9 万）、ガソリンスタンド（約 1.8 万）、ドラッグストア（shop=chemist、約 1.2 万）です
@@ -60,6 +75,12 @@ uv sync
 bash scripts/build.sh
 ```
 
-`main.py` が AllThePlaces の[最新の実行](https://data.alltheplaces.xyz/runs/latest.json)を確認し、配布 zip（全世界で約 2.7GB）のうち日本の施設を持つスパイダーのファイルだけを HTTP の Range で取得します（約 130MB）。配信元が Range を無視して全体を返したとき（GitHub Actions のランナーから取得するとこうなります）は、zip 全体を `data/places/output.zip`（約 2.7GB、次の実行で上書き）にダウンロードしてから読みます。複数の国を回るスパイダーのうち日本の施設を持つものは、実行の統計（`stats/_insights.json`）から選びます。そのあと dbt build で各テーブルを作り直します。
+`main.py` が AllThePlaces の[最新の実行](https://data.alltheplaces.xyz/runs/latest.json)を確認し、配布 ZIP を一度取得して、GeoJSON を1地点ずつ読みます。途中で壊れているファイルはスパイダー単位で除きます。日本向けの抽出条件に使うスパイダー名は、配布元の実行統計（`stats/_insights.json`）から取得します。世界表の中間ファイルは gzip で圧縮し、配布 ZIP は抽出が終わった時点で削除します。そのあと dbt build で各テーブルを作り直します。必要なディスク容量には、抽出時の配布 ZIP と中間ファイル、およびビルド時のテーブル出力が含まれます。
 
 AllThePlaces は毎週土曜に実行を始め、配布物がそろうのは水曜ごろです。Sync は毎週金曜 04:00（JST）に取得し直します。
+
+抽出処理と世界表の SQL は、少量のテスト用 ZIP を使って確認できます。
+
+```bash
+uv run python -m unittest discover -s tests -p 'test_*.py'
+```

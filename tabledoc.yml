@@ -1,8 +1,8 @@
 $schema: https://tabledoc.queria.io/schemas/dataset/v1.json
 name: alltheplaces
-title: AllThePlaces（日本）
+title: AllThePlaces
 description: |-
-  チェーン店・郵便局・ATM・自動販売機など、全国約 84 万件の施設の位置です。AllThePlaces が各社の公式サイトの店舗検索から集めたもので、チェーンの店舗はブランドごとに公式の店舗一覧とほぼ同じ件数があり、毎週取得し直します。
+  AllThePlaces が各社の公式サイトから集めた、世界のチェーン店・郵便局・ATM・自動販売機などの施設データです。日本向けのテーブルと世界のテーブルを毎週更新します。
 
   出典：AllThePlaces（CC0 1.0）。Queria が加工したものです。
 image: cover.png
@@ -39,8 +39,6 @@ contributors:
     url: https://github.com/alltheplaces/alltheplaces
     roles:
       - rightsHolder
-spatial_coverage:
-  - JP
 update_frequency: weekly
 schemas:
   - name: places

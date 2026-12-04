@@ -1,6 +1,6 @@
-"""AllThePlaces（日本分）のデータパイプライン。
+"""AllThePlaces のデータパイプライン。
 
-1. places: 最新の実行から日本の施設を取り出す
+1. places: 最新の実行から日本と世界の施設を取り出す
 2. dbt:    dbt ビルド
 """
 
@@ -26,7 +26,7 @@ def dbt_build():
 
 
 def main():
-    logger.info("1/2: places (AllThePlaces 日本の施設)")
+    logger.info("1/2: places (AllThePlaces)")
     download_places(latest_run())
 
     logger.info("2/2: dbt build")
