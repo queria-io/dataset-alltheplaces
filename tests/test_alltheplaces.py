@@ -1,0 +1,104 @@
+import json
+import tempfile
+import unittest
+import zipfile
+from contextlib import chdir
+from pathlib import Path
+from unittest.mock import patch
+
+import duckdb
+from jinja2 import Environment
+
+from pipelines import alltheplaces
+
+
+PLACES_MODELS = Path(__file__).resolve().parents[1] / "models/places"
+RUN = {
+    "run_id": "2026-11-28-13-32-35",
+    "output_url": "https://data.example.com/runs/2026-11-28-13-32-35/output.zip",
+    "insights_url": "https://data.example.com/insights.json",
+}
+
+
+def feature(place_id, country, coords, **extra):
+    properties = {"name": place_id, "amenity": "restaurant", "@source_uri": "removed"}
+    if country is not None:
+        properties["addr:country"] = country
+    return {
+        "id": place_id,
+        "geometry": None if coords is None else {"type": "Point", "coordinates": coords},
+        "properties": properties | extra,
+    }
+
+
+class TestPlaces(unittest.TestCase):
+    def test_extract_both_tables_from_one_archive(self):
+        data = {
+            "chain_jp": [
+                feature("domestic", None, [139.7, 35.6]),
+                feature("duplicate", "JP", [139.8, 35.6], name="first"),
+                feature("duplicate", "JP", [139.9, 35.7], name="second"),
+                feature("foreign", "TW", [121.5, 25.0]),
+                feature("wrong_point", "JP", [121.5, 25.0]),
+            ],
+            "chain_global": [
+                feature("japan", "JP", [139.7, 35.6]),
+                feature("france", " fr ", [2.3, 48.8]),
+                feature("no_point", "FR", None, end_date="yes"),
+                feature("unknown", "unknown", [181.0, 45.0]),
+            ],
+            "other": [
+                feature("not_selected_in_japan", "JP", [139.7, 35.6]),
+                {"id": "address_only", "properties": {"addr:country": "FI", "addr:full": "1 Example St"}},
+            ],
+        }
+        with tempfile.TemporaryDirectory() as directory, chdir(directory):
+            with zipfile.ZipFile("fixture.zip", "w") as archive:
+                for spider, features in data.items():
+                    archive.writestr(f"output/{spider}.geojson", json.dumps({"features": features}))
+                partially_valid = json.dumps(feature("bad_tail", "JP", [139.7, 35.6]))
+                archive.writestr("output/truncated_jp.geojson", '{"features": [' + partially_valid + ',')
+
+            def copy_fixture(_url, path, **_options):
+                contents = Path("fixture.zip").read_bytes()
+                path.write_bytes(contents)
+                return len(contents)
+
+            with (
+                patch.object(alltheplaces, "download", side_effect=copy_fixture) as download,
+                patch.object(alltheplaces, "japan_spiders", return_value={"chain_global"}),
+            ):
+                alltheplaces.download_places(RUN)
+            self.assertEqual(download.call_count, 1)
+            self.assertEqual(
+                sorted(path.name for path in Path("data/places").iterdir()),
+                ["place.ndjson", "place_world.ndjson.gz"],
+            )
+
+            japan = [json.loads(line) for line in Path("data/places/place.ndjson").read_text().splitlines()]
+            self.assertCountEqual([row["id"] for row in japan], ["domestic", "duplicate", "japan"])
+            self.assertTrue(all("@source_uri" not in row["properties"] for row in japan))
+
+            with duckdb.connect() as connection:
+                connection.execute("LOAD spatial")
+                jinja = Environment()
+                for layer, model in (
+                    ("raw", "raw_place_world"),
+                    ("stg", "stg_place_world"),
+                    ("mart", "place_world"),
+                ):
+                    template = jinja.from_string((PLACES_MODELS / layer / f"{model}.sql").read_text())
+                    sql = template.render(config=lambda **_options: "", ref=lambda name: name)
+                    connection.execute(f"CREATE VIEW {model} AS {sql}")
+                world = connection.execute(
+                    "SELECT place_id, country, name, st_astext(geometry), run_date, source_url, end_date FROM place_world"
+                ).fetchall()
+            by_id = {row[0]: row[1:] for row in world}
+            self.assertEqual(len(world), 9)
+            self.assertEqual(by_id["chain_jp/duplicate"][1], "first")
+            self.assertEqual(by_id["chain_global/france"][:3], ("FR", "france", "POINT (2.3 48.8)"))
+            self.assertEqual(by_id["chain_global/no_point"][2], None)
+            self.assertEqual(by_id["chain_global/no_point"][5], "yes")
+            self.assertEqual(by_id["chain_global/unknown"][0], None)
+            self.assertIn("other/not_selected_in_japan", by_id)
+            self.assertTrue(all(row[4].isoformat() == "2026-11-28" and row[5] == RUN["output_url"] for row in world))

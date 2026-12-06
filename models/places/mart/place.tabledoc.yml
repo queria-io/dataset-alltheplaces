@@ -15,6 +15,7 @@ topics:
   - GIS
 sources:
   - alltheplaces
+spatial_coverage: [JP]
 columns:
   - name: place_id
     title: 施設 ID
