@@ -1,0 +1,78 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title: 世界の施設
+description: |-
+  AllThePlaces の配布ファイルに収録された世界の施設です。1 行が配布元の 1 施設で、名称・ブランド・種類・住所・座標を持ちます。店舗のほか、ATM や駐車場なども含みます。
+
+  名称、ブランド、運営者、施設の種類のいずれかがある行を収録します。同じ施設を複数のスパイダーが収録すると、別の行になります。国コードや座標のない施設も含みます。
+topics:
+  - POI
+  - 施設
+  - 店舗
+  - チェーン店
+  - ブランド
+  - GIS
+sources:
+  - alltheplaces
+primary_key: [place_id]
+columns:
+  - name: place_id
+    title: 施設 ID
+    description: スパイダー名と配布元の施設 ID を / でつないだもの。配布元が ID を変えることがあります。
+  - name: spider
+    title: スパイダー名
+    description: 施設の情報を集めた配布元のスパイダー名。
+  - name: country
+    title: 国・地域コード
+    description: 配布元の addr:country を大文字にした英字2文字。配布元による推定を含み、欠落や英字2文字の形式に合わない値は NULL です。
+  - name: name
+    title: 名称
+  - name: brand
+    title: ブランド
+  - name: brand_wikidata
+    title: ブランドの Wikidata ID
+  - name: branch
+    title: 支店名
+  - name: ref
+    title: 店舗番号
+  - name: category_key
+    title: 種類のキー
+    description: 施設を分類するタグのキー。例は shop と amenity です。
+  - name: category
+    title: 種類
+    description: category_key に対応するタグの値。例は convenience と restaurant です。
+  - name: address
+    title: 住所
+  - name: region
+    title: 州・県など
+  - name: city
+    title: 市区町村など
+  - name: postcode
+    title: 郵便番号
+  - name: phone
+    title: 電話番号
+  - name: website
+    title: Web サイト
+  - name: opening_hours
+    title: 営業時間
+    description: 配布元の営業日と時間帯。取得時点だけに適用される臨時の営業時間も含みます。
+  - name: end_date
+    title: 閉店情報
+    description: 配布元の end_date。閉店日が不明の場合は yes が入り、将来の閉店予定日が入る場合もあります。
+  - name: operator
+    title: 運営者
+  - name: lat
+    title: 緯度
+  - name: lon
+    title: 経度
+  - name: geometry
+    title: 位置
+    description: 施設の位置を表す POINT。有効な点座標がない施設は NULL です。
+  - name: run_id
+    title: 実行 ID
+    description: 配布元が付けた実行 ID。
+  - name: run_date
+    title: 実行日
+    description: 配布元の実行開始日（UTC）。
+  - name: source_url
+    title: 配布ファイルの URL
+    description: この行を取り込んだ AllThePlaces の配布 ZIP の URL。
