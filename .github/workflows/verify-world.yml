@@ -1,0 +1,48 @@
+# 一時的な検証用。公開せず、手元の DuckLake にビルドして所要時間とディスクを測る。マージ前に消す
+name: Verify world places
+on:
+  push:
+    branches: [claude/project-thread-nv0ens]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: queria-io/dataset-shared
+          path: shared
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+      - run: uv python install 3.13 && uv sync
+      - name: Free disk
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+      - name: Build into a local DuckLake
+        env:
+          FOURSQUARE_TOKEN: ${{ secrets.FOURSQUARE_TOKEN }}
+          FDL_WORKING: /tmp/lake/work.sqlite
+          FDL_DATA_PATH: /tmp/lake/data/
+          QUERIA_USER_AGENT: queria-build/verify
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/lake/data
+          (while true; do echo "$(date +%s) $(df --output=used -B1M / | tail -1)" >> /tmp/disk.log; sleep 10; done) &
+          start=$(date +%s)
+          /usr/bin/time -v bash -c 'uv run python main.py' 2>&1 | tee /tmp/build.log
+          echo "elapsed_min=$(( ($(date +%s) - start) / 60 ))"
+      - name: Report
+        if: always()
+        run: |
+          echo "disk used MiB: start $(head -1 /tmp/disk.log | cut -d' ' -f2) peak $(sort -k2 -n /tmp/disk.log | tail -1 | cut -d' ' -f2)"
+          grep -E "Maximum resident|Elapsed" /tmp/build.log || true
+          du -sh data /tmp/lake/data 2>/dev/null || true
+          find /tmp/lake/data -name '*.parquet' | sed 's|/[^/]*$||' | sort | uniq -c || true
+          du -sh /tmp/lake/data/*/* 2>/dev/null || true
