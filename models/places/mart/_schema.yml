@@ -3,3 +3,9 @@ version: 2
 models:
 - name: place
 - name: place_world
+- name: spider
+  columns:
+  - name: spider
+    data_tests:
+    - unique
+    - not_null
