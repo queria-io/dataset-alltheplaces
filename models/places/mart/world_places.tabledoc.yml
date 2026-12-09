@@ -26,7 +26,7 @@ columns:
     description: 配布元の addr:country を大文字にした英字2文字。配布元による推定を含み、欠落や英字2文字の形式に合わない値は NULL です。
   - name: name
     title: 名称
-  - name: brand
+  - name: brand_name
     title: ブランド
   - name: brand_wikidata
     title: ブランドの Wikidata ID
@@ -40,13 +40,13 @@ columns:
   - name: category
     title: 種類
     description: category_key に対応するタグの値。例は convenience と restaurant です。
-  - name: address
+  - name: full_address
     title: 住所
   - name: region
     title: 州・県など
-  - name: city
+  - name: locality
     title: 市区町村など
-  - name: postcode
+  - name: postal_code
     title: 郵便番号
   - name: phone
     title: 電話番号
@@ -60,9 +60,9 @@ columns:
     description: 配布元の end_date。閉店日が不明の場合は yes が入り、将来の閉店予定日が入る場合もあります。
   - name: operator
     title: 運営者
-  - name: lat
+  - name: latitude
     title: 緯度
-  - name: lon
+  - name: longitude
     title: 経度
   - name: geometry
     title: 位置

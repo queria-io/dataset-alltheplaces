@@ -24,10 +24,10 @@ columns:
   - name: spider
     title: スパイダー名
     description: 施設を集めたスパイダー。日本向けは _jp で終わる（seven_eleven_jp など）
-  - name: brand
+  - name: brand_name
     title: ブランド
     description: brand:ja、無ければ brand。チェーンに属さない施設は NULL
-  - name: brand_en
+  - name: brand_name_en
     title: ブランド（英語）
   - name: brand_wikidata
     title: ブランドの Wikidata ID
@@ -50,15 +50,15 @@ columns:
   - name: is_unattended
     title: 無人の設備
     description: 自動販売機・ATM・郵便ポスト・AED などの無人の設備なら true
-  - name: address
+  - name: full_address
     title: 住所
     description: addr:full、無ければ都道府県・市区町村・番地。表記はスパイダーごとに違う
-  - name: postcode
+  - name: postal_code
     title: 郵便番号
-  - name: province
+  - name: prefecture
     title: 都道府県
     description: addr:province か addr:state。入っていないスパイダーが多い
-  - name: city
+  - name: city_and_county
     title: 市区町村
     description: 入っていないスパイダーが多い
   - name: phone
@@ -71,9 +71,9 @@ columns:
     description: OpenStreetMap の opening_hours の書式（Mo-Fr 09:00-21:00 など）
   - name: operator
     title: 運営者
-  - name: lat
+  - name: latitude
     title: 緯度
-  - name: lon
+  - name: longitude
     title: 経度
   - name: geometry
     title: 位置

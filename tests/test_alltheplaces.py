@@ -85,13 +85,13 @@ class TestPlaces(unittest.TestCase):
                 for layer, model in (
                     ("raw", "raw_place_world"),
                     ("stg", "stg_place_world"),
-                    ("mart", "place_world"),
+                    ("mart", "world_places"),
                 ):
                     template = jinja.from_string((PLACES_MODELS / layer / f"{model}.sql").read_text())
                     sql = template.render(config=lambda **_options: "", ref=lambda name: name)
                     connection.execute(f"CREATE VIEW {model} AS {sql}")
                 world = connection.execute(
-                    "SELECT place_id, country, name, st_astext(geometry), run_date, source_url, end_date FROM place_world"
+                    "SELECT place_id, country, name, st_astext(geometry), run_date, source_url, end_date FROM world_places"
                 ).fetchall()
             by_id = {row[0]: row[1:] for row in world}
             self.assertEqual(len(world), 9)

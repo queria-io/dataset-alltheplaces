@@ -19,8 +19,7 @@
 | テーブル | 内容 |
 | --- | --- |
 | `places.place` | 1 行が 1 施設。ブランド（名前と Wikidata ID）、店舗名、店舗番号、施設の種類、住所、電話番号、営業時間、位置 |
-| `places.raw_place` | `place` と同じ施設を、OpenStreetMap のタグのまま JSON で持つ |
-| `places.place_world` | 配布ファイルに収録された世界の施設。国・地域コード、名称、ブランド、住所、営業時間、閉店情報、座標、配布ファイルの URL と実行 ID を持つ |
+| `places.world_places` | 配布ファイルに収録された世界の施設。国・地域コード、名称、ブランド、住所、営業時間、閉店情報、座標、配布ファイルの URL と実行 ID を持つ |
 
 ## 使い方
 
@@ -38,8 +37,8 @@ LIMIT 10;
 世界表から、フランスの座標付きの飲食店を取得する:
 
 ```sql
-SELECT place_id, name, city, lat, lon, run_id, source_url
-FROM alltheplaces.places.place_world
+SELECT place_id, name, locality, latitude, longitude, run_id, source_url
+FROM alltheplaces.places.world_places
 WHERE country = 'FR'
   AND category_key = 'amenity'
   AND category = 'restaurant'
