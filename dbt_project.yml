@@ -7,12 +7,19 @@ model-paths: ["models"]
 macro-paths: ["macros", "shared/macros"]
 clean-targets: ["target", "dbt_packages"]
 
+# mart のテーブル名からスキーマ名・データセット名・mart_ を外す（shared の generate_alias_name）
+vars:
+  public_names: true
+
 models:
   alltheplaces:
     +database: alltheplaces
     +materialized: view
     places:
+      # raw・stg は公開せず、mart から展開させる
       raw:
-        +materialized: table
+        +materialized: ephemeral
+      stg:
+        +materialized: ephemeral
       mart:
         +materialized: table

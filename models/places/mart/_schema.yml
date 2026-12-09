@@ -2,10 +2,10 @@ version: 2
 
 models:
 - name: place
-- name: place_world
-- name: spider
+- name: world_places
+- name: spiders
   columns:
-  - name: spider
+  - name: spiders
     data_tests:
     - unique
     - not_null

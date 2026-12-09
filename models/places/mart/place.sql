@@ -35,8 +35,8 @@ current_run as (
 select
     spider || '/' || id as place_id,
     spider,
-    coalesce(properties->>'brand:ja', properties->>'brand') as brand,
-    properties->>'brand:en' as brand_en,
+    coalesce(properties->>'brand:ja', properties->>'brand') as brand_name,
+    properties->>'brand:en' as brand_name_en,
     properties->>'brand:wikidata' as brand_wikidata,
     coalesce(properties->>'name:ja', properties->>'name') as name,
     coalesce(properties->>'branch:ja', properties->>'branch') as branch,
@@ -65,17 +65,17 @@ select
             properties->>'addr:city',
             properties->>'addr:street_address'
         ), '')
-    ) as address,
-    properties->>'addr:postcode' as postcode,
-    province,
-    properties->>'addr:city' as city,
+    ) as full_address,
+    properties->>'addr:postcode' as postal_code,
+    province as prefecture,
+    properties->>'addr:city' as city_and_county,
     properties->>'phone' as phone,
     properties->>'website' as website,
     properties->>'opening_hours' as opening_hours,
     coalesce(properties->>'operator:ja', properties->>'operator') as operator,
-    lat,
-    lon,
-    st_point(lon, lat) as geometry,
+    latitude,
+    longitude,
+    st_point(longitude, latitude) as geometry,
     run_id,
     cast(strptime(left(run_id, 10), '%Y-%m-%d') as date) as run_date
 from tagged

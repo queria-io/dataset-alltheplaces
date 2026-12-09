@@ -1,10 +1,17 @@
 $schema: https://tabledoc.queria.io/schemas/dataset/v1.json
 name: alltheplaces
-title: AllThePlaces
-description: |-
-  AllThePlaces が各社の公式サイトから集めた、世界のチェーン店・郵便局・ATM・自動販売機などの施設データです。日本向けのテーブルと世界のテーブルを毎週更新します。
+title:
+  ja: AllThePlaces
+  en: AllThePlaces
+description:
+  ja: |-
+    AllThePlaces が各社の公式サイトから集めた、世界のチェーン店・郵便局・ATM・自動販売機などの施設データです。日本向けのテーブルと世界のテーブルを毎週更新します。
 
-  出典：AllThePlaces（CC0 1.0）。Queria が加工したものです。
+    出典：AllThePlaces（CC0 1.0）。Queria が加工したものです。
+  en: |-
+    Facility data from AllThePlaces, collected from the official websites of companies worldwide: chain stores, post offices, ATMs, vending machines, and more. The tables for Japan and for the world are updated weekly.
+
+    Source: AllThePlaces (CC0 1.0). Processed by Queria.
 image: cover.png
 topics:
   - POI
@@ -42,4 +49,6 @@ contributors:
 update_frequency: weekly
 schemas:
   - name: places
-    title: 施設
+    title:
+      ja: 施設
+      en: Places
