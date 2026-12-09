@@ -1,9 +1,16 @@
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: スパイダーごとの施設の数
-description: |-
-  スパイダー（チェーンごとの取得のプログラム）ごとの、日本の施設の数と取れた実行です。1 行が 1 スパイダーです。
+title:
+  ja: スパイダーごとの施設の数
+  en: Facility counts by spider
+description:
+  ja: |-
+    スパイダー（チェーンごとにデータを取得するプログラム）ごとの、日本の施設の数と、施設を取得できた実行です。1 行が 1 スパイダーです。
 
-  - 相手のサイトの変更やアクセスの拒否で、スパイダーが一時的に取れなくなる週があります。今回の件数が前回の表の半分に満たないスパイダー（前回 20 件以上）は、最後に取れた実行から 8 週まで、前回の表の行を `place` に残します。その間は `is_carried_over` が true になります
+    - 相手のサイトの変更やアクセスの拒否で、スパイダーが一時的にデータを取得できなくなる週があります。スパイダーの今回の件数が前回のテーブルの半分に満たない場合（対象は前回 20 件以上のスパイダー）、最後に取得できた実行から 8 週までは、前回のテーブルの行を `place` に残します。その間は `is_carried_over` が true になります
+  en: |-
+    The number of facilities in Japan for each spider (the program that collects data for one chain), and the run from which they were collected. Each row is one spider.
+
+    - A spider can temporarily fail to collect data in a given week, for example when the target site changes or blocks access. If a spider's count in the current run is less than half of its count in the previous table (applies to spiders that had at least 20 rows), the previous rows stay in `place` for up to 8 weeks after the last successful run. While that applies, `is_carried_over` is true.
 sources:
   - alltheplaces
 columns:
@@ -18,10 +25,10 @@ columns:
     description: place_count のうち、無人の設備（is_unattended）を除いた数
   - name: run_id
     title: 実行 ID
-    description: このスパイダーの施設を取れた AllThePlaces の実行
+    description: このスパイダーの施設を取得できた AllThePlaces の実行
   - name: run_date
     title: 実行日
-    description: このスパイダーの施設を取れた実行の開始日
+    description: このスパイダーの施設を取得できた実行の開始日
   - name: is_carried_over
     title: 前の実行の行を使っている
-    description: 今回の実行で取れず、前に取れた実行の行を place に残しているとき true
+    description: 今回の実行で取得できず、前に取得できた実行の行を place に残しているとき true
