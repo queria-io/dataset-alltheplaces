@@ -5,7 +5,7 @@ models:
 - name: world_places
 - name: spiders
   columns:
-  - name: spiders
+  - name: spider
     data_tests:
     - unique
     - not_null
