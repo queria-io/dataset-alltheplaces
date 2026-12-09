@@ -1,12 +1,22 @@
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: 日本の施設
-description: |-
-  日本の施設の位置です。1 行が 1 施設で、ブランド・店舗名・施設の種類・住所・営業時間を持ちます。
+title:
+  ja: 日本の施設
+  en: Facilities in Japan
+description:
+  ja: |-
+    日本の施設の位置です。1 行が 1 施設で、ブランド・店舗名・施設の種類・住所・営業時間を持ちます。
 
-  - 約 7 割は自動販売機・ATM・郵便ポストなどの無人の設備です。店舗として数えるときは `is_unattended` が false の行に絞ってください
-  - 個人店はほとんど収録されていません
-  - 同じ店舗が複数のスパイダーから別の行で入ることがあります（コンビニとその中の銀行 ATM など）
-  - スパイダーが一時的に取れなくなった週は、そのスパイダーの行を前に取れた実行のまま最大 8 週残します。古い行は `run_date` で見分けられます（スパイダーごとの状態は `spider` 表）
+    - 約 7 割は自動販売機・ATM・郵便ポストなどの無人の設備です。店舗として集計するときは、`is_unattended` が false の行に絞ってください
+    - 個人店はほとんど収録されていません
+    - 同じ店舗が複数のスパイダーから別の行で入ることがあります（コンビニとその中の銀行 ATM など）
+    - スパイダーが一時的に取得できなくなった週は、そのスパイダーの行を、前に取得できた実行のまま最大 8 週残します。古い行は `run_date` で判別できます（スパイダーごとの状態は `spiders` テーブル）
+  en: |-
+    Locations of facilities in Japan from AllThePlaces. Each row is one facility, with its brand, store name, facility type, address, and opening hours.
+
+    - About 70% of the rows are unattended equipment such as vending machines, ATMs, and mailboxes. To count only stores, filter to rows where `is_unattended` is false.
+    - Independent shops are rarely included.
+    - The same store can appear in several rows when several spiders collect it (for example, a convenience store and the bank ATM inside it).
+    - When a spider temporarily cannot collect data in a given week, its rows from the last successful run are kept for up to 8 weeks. Stale rows can be identified by `run_date`. The state of each spider is in the `spiders` table.
 topics:
   - POI
   - 施設
@@ -20,7 +30,7 @@ spatial_coverage: [JP]
 columns:
   - name: place_id
     title: 施設 ID
-    description: spider と AllThePlaces の ID を / でつないだもの。このテーブルで一意
+    description: spider と AllThePlaces の ID を / で結合した文字列。このテーブルで一意
   - name: spider
     title: スパイダー名
     description: 施設を集めたスパイダー。日本向けは _jp で終わる（seven_eleven_jp など）
@@ -83,4 +93,4 @@ columns:
     description: 取り込んだ AllThePlaces の実行。実行の開始日時（UTC）
   - name: run_date
     title: 実行日
-    description: 実行の開始日。各社のサイトを読んだのはこの日から数日のうち
+    description: 実行の開始日。各社のサイトを取得したのは、この日から数日以内

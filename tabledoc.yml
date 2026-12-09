@@ -49,4 +49,6 @@ contributors:
 update_frequency: weekly
 schemas:
   - name: places
-    title: 施設
+    title:
+      ja: 施設
+      en: Places
