@@ -9,3 +9,14 @@ models:
     data_tests:
     - unique
     - not_null
+- name: place_history
+  columns:
+  - name: place_id
+    data_tests:
+    - not_null
+  - name: valid_from
+    data_tests:
+    - not_null
+  - name: spider
+    data_tests:
+    - not_null
