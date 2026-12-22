@@ -9,7 +9,7 @@ def model(dbt, session):
     previous = dbt.ref("stg_place_history")  # noqa: F841 （SQL から名前で読む）
     place = dbt.ref("place")  # noqa: F841
     current = session.sql(history.current_sql("place"))  # noqa: F841
-    run_id = session.sql("select max(run_id) from place").fetchone()[0]
+    run_id = session.sql("select max(run_id) from place").fetchall()[0][0]
     at = f"timestamptz '{history.run_time(run_id).isoformat()}'"
     return session.sql(
         f"select * from ({history.step_sql('previous', 'current', at)}) order by place_id, valid_from"
