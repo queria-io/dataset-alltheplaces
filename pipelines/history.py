@@ -69,18 +69,24 @@ def current_sql(table: str, where: str = "true") -> str:
 
 def step_sql(previous: str, current: str, at: str, kept_spiders: list[str] = ()) -> str:
     """前の履歴（previous）に今の状態（current）を足した履歴を返す SQL。at は今の状態の時刻（timestamptz の SQL 式）。
-    kept_spiders のスパイダーは今回取れなかったとみなし、今の状態に無い施設を閉じない"""
+    kept_spiders のスパイダーは今回取れなかったとみなし、今の状態に無い施設を閉じない。
+    前の履歴が at 以降の変化を含むとき（同じ実行をもう一度足すとき）は、at の前の状態に戻してから足す"""
     state = lambda t: "hash(" + ", ".join(f"{t}.{c}" for c in STATE) + ")"
     kept = "false" if not kept_spiders else "o.spider in (" + ", ".join(f"'{s}'" for s in kept_spiders) + ")"
     return f"""
-        with open as (select * from {previous} where valid_to is null),
+        with base as (
+            select * replace (case when valid_to >= {at} then null else valid_to end as valid_to)
+            from {previous}
+            where valid_from < {at}
+        ),
+        open as (select * from base where valid_to is null),
         same as (
             select o.place_id
             from open as o
             join {current} as c using (place_id)
             where {state('o')} = {state('c')}
         )
-        select * from {previous} where valid_to is not null
+        select * from base where valid_to is not null
         union all by name
         select o.* replace (
             case when s.place_id is not null or (c.place_id is null and {kept}) then null else {at} end as valid_to
