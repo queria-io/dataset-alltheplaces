@@ -103,3 +103,21 @@ class StgPlaceHistoryModelTest(unittest.TestCase):
 class RunTimeTest(unittest.TestCase):
     def test_run_time(self):
         self.assertEqual(history.run_time("2026-12-19-13-33-01").isoformat(), "2026-12-19T13:33:01+00:00")
+
+
+class SameRunTest(unittest.TestCase):
+    def test_adding_the_same_run_again_replaces_it(self):
+        """遡りの最後の実行と place の実行が同じでも、長さ 0 の行や重なる期間を作らない"""
+        con = connect()
+        at = "timestamptz '2026-12-19 13:33:01+00'"
+        con.execute(f"create table current as {history.current_sql('place')}")
+        con.execute(f"create table once as {history.step_sql('previous', 'current', at)}")
+        # 同じ時刻に、少し違う状態（a/3 が無い）をもう一度足す
+        con.execute("create table current2 as select * from current where place_id <> 'a/3'")
+        rows = con.execute(f"select * from ({history.step_sql('once', 'current2', at)})").fetchall()
+        self.assertFalse([r for r in rows if r[2] is not None and r[2] <= r[1]])
+        self.assertEqual(sorted(r[0] for r in rows if r[2] is None), ["a/1", "a/4"])
+        self.assertNotIn("a/3", {r[0] for r in rows})
+        # 同じ状態をもう一度足しても変わらない
+        again = con.execute(f"select * from ({history.step_sql('once', 'current', at)})").fetchall()
+        self.assertCountEqual(again, con.execute("select * from once").fetchall())
