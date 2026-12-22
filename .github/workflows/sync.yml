@@ -39,5 +39,7 @@ jobs:
     uses: queria-io/dataset-shared/.github/workflows/sync.yml@main
     with:
       dataset_name: alltheplaces
+      # place_history が無い最初のビルドは、過去の実行を 2018 年から読み直すので 2〜3 時間かかる
+      timeout_minutes: 240
     secrets:
       DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
