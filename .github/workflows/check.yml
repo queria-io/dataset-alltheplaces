@@ -1,0 +1,12 @@
+name: Check
+
+# Apply がビルドの前に止まる検査 (モデルの層・記述) と単体テストを、マージの前に流す。
+# 単体テストは Python モデルを小さな表で動かすので、Apply の長いビルドの後で落ちる誤りを先に拾える
+on:
+  pull_request:
+
+jobs:
+  check:
+    uses: queria-io/dataset-shared/.github/workflows/check.yml@main
+    with:
+      tests: tests

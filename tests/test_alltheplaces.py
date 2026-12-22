@@ -80,7 +80,7 @@ class TestPlaces(unittest.TestCase):
             self.assertTrue(all("@source_uri" not in row["properties"] for row in japan))
 
             with duckdb.connect() as connection:
-                connection.execute("LOAD spatial")
+                connection.execute("INSTALL spatial; LOAD spatial")
                 jinja = Environment()
                 for layer, model in (
                     ("raw", "raw_place_world"),
