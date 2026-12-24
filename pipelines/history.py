@@ -44,6 +44,7 @@ SNAPSHOT_COLUMNS = (
     " 'branch': 'VARCHAR', 'latitude': 'DOUBLE', 'longitude': 'DOUBLE'}"
 )
 READ_TRIES = 4
+FOREVER = datetime.max.replace(tzinfo=UTC)
 # この日より前の実行は月の最初の 1 回だけ読む。日本のスパイダーがほとんど無く、毎週読む意味が薄い
 WEEKLY_FROM = "2025-01-01"
 # 件数が前の実行の半分に満たないスパイダーは取れなかったとみなし、閉じずに残す（mart の place と同じ規則）
@@ -255,3 +256,75 @@ def rebuild(con) -> None:
             logger.info("%s: %d rows, %d spiders kept", run["run_id"], sum(current.values()), len(kept))
     con.execute("drop table if exists temp.place_history_next")
     con.execute("drop table if exists temp.place_snapshot")
+
+
+def link_facilities(stays: list[tuple]) -> dict[str, str]:
+    """同じ施設とみなす place_id をつなぎ、place_id から施設の最初の place_id への対応を返す（自分自身のものは省く）。
+
+    stays は (spider, 緯度, 経度, valid_from, valid_to, place_id, branch) の列。実行のたびに ID を振り直す
+    スパイダーがあるので、ある ID が終わった後 CARRY_DAYS 以内に、同じスパイダーの別の ID が同じ位置で始まったらつなぐ。
+    同じ位置に複数あれば店舗名の同じものを優先する。同時に載っていた ID どうしはつながない。
+    """
+    parent: dict[str, str] = {}
+    intervals: dict[str, list] = {}
+    stays = sorted(stays, key=lambda s: (s[3], s[5]))
+    for *_, start, end, place_id, _branch in stays:
+        parent[place_id] = place_id
+        intervals.setdefault(place_id, []).append((start, end or FOREVER))
+
+    def root(place_id: str) -> str:
+        while parent[place_id] != place_id:
+            parent[place_id] = parent[parent[place_id]]
+            place_id = parent[place_id]
+        return place_id
+
+    ended: dict[tuple, list] = {}
+    for spider, latitude, longitude, start, end, place_id, branch in stays:
+        slots = ended.setdefault((spider, latitude, longitude), [])
+        slots[:] = [s for s in slots if (start - s[0]).days <= CARRY_DAYS]
+        for slot in sorted(slots, key=lambda s: (s[2] == branch, s[0]), reverse=True):
+            old, new = root(slot[1]), root(place_id)
+            if slot[0] > start:
+                continue
+            if old != new:
+                if any(a < d and c < b for a, b in intervals[new] for c, d in intervals[old]):
+                    continue
+                first, later = sorted((old, new), key=lambda r: (min(intervals[r]), r))
+                parent[later] = first
+                intervals[first] += intervals.pop(later)
+            slots.remove(slot)
+            break
+        if end is not None:
+            slots.append((end, place_id, branch))
+    return {place_id: root(place_id) for place_id in parent if root(place_id) != place_id}
+
+
+def with_facilities(con, history: str) -> str:
+    """履歴の表に facility_id を足す SQL を返す。対応は temp.place_facility に置く"""
+    stays = con.execute(
+        f"""
+        select spider, latitude, longitude, valid_from, valid_to, place_id, branch
+        from {history}
+        where place_id in (
+            select unnest(list(distinct place_id))
+            from {history}
+            group by spider, latitude, longitude
+            having count(distinct place_id) > 1
+        )
+        """
+    ).fetchall()
+    links = link_facilities(stays)
+    logger.info("facilities: %d place ids linked to an earlier one", len(links))
+    with tempfile.TemporaryDirectory(prefix="atp-facility-") as directory:
+        path = Path(directory) / "links.ndjson"
+        with path.open("w", encoding="utf-8") as file:
+            file.writelines(json.dumps({"place_id": k, "facility_id": v}) + "\n" for k, v in links.items())
+        con.execute(
+            "create or replace temp table place_facility as select * from read_json("
+            f"'{path}', format = 'newline_delimited', columns = {{'place_id': 'VARCHAR', 'facility_id': 'VARCHAR'}})"
+        )
+    return f"""
+        select coalesce(f.facility_id, h.place_id) as facility_id, h.*
+        from {history} as h
+        left join temp.place_facility as f using (place_id)
+    """
