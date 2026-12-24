@@ -1,5 +1,5 @@
 """前のビルドまでの施設の状態の履歴（places.place_history と同じ形）。公開中の表があればそれを読み、まだ無ければ
-AllThePlaces の過去の実行を古い順に読んで作る（pipelines/history.py）。環境変数 ATP_HISTORY=0 では読まない（0 行）"""
+AllThePlaces の過去の実行を古い順に読んで作る（pipelines/history.py）。facility_id は mart が全期間から付け直すので外す。環境変数 ATP_HISTORY=0 では読まない（0 行）"""
 
 import os
 
@@ -16,7 +16,8 @@ def model(dbt, session):
         session.execute(f"create or replace temp table place_history ({history.COLUMNS})")
     elif published:
         session.execute(
-            "create or replace temp table place_history as select * from alltheplaces.places.place_history"
+            "create or replace temp table place_history as"
+            " select columns(lambda c: c <> 'facility_id') from alltheplaces.places.place_history"
         )
     else:
         history.rebuild(session)

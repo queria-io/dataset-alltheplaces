@@ -1,6 +1,7 @@
 import importlib.util
 import os
 import unittest
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -57,7 +58,7 @@ class PlaceHistoryModelTest(unittest.TestCase):
         con = connect()
         model = load("mart/place_history.py")
         rows = model.model(Dbt(con, {"stg_place_history": "previous", "place": "place"}), con)
-        got = {(r[0], r[4], r[2] is None) for r in rows.fetchall()}
+        got = {(r[1], r[5], r[3] is None) for r in rows.fetchall()}
         self.assertEqual(
             got,
             {
@@ -85,6 +86,14 @@ class StgPlaceHistoryModelTest(unittest.TestCase):
             rows = model.model(Dbt(con, {}), con).fetchall()
         self.assertEqual(rows, [])
 
+    def test_reads_the_published_history_without_facility_id(self):
+        con = duckdb.connect()
+        con.execute("attach ':memory:' as alltheplaces; create schema alltheplaces.places")
+        con.execute(f"create table alltheplaces.places.place_history (facility_id varchar, {history.COLUMNS})")
+        with patch.dict(os.environ, {"ATP_HISTORY": "1"}):
+            rows = load("stg/stg_place_history.py").model(Dbt(con, {}), con)
+        self.assertEqual(rows.columns, [c.split()[0] for c in history.COLUMNS.split(", ")])
+
     def test_rebuilds_when_not_published(self):
         con = duckdb.connect()
         model = load("stg/stg_place_history.py")
@@ -103,6 +112,34 @@ class StgPlaceHistoryModelTest(unittest.TestCase):
 class RunTimeTest(unittest.TestCase):
     def test_run_time(self):
         self.assertEqual(history.run_time("2026-12-19-13-33-01").isoformat(), "2026-12-19T13:33:01+00:00")
+
+
+class LinkFacilitiesTest(unittest.TestCase):
+    @staticmethod
+    def stay(place_id, start, end, branch="x", latitude=35.0):
+        day = [None if d is None else datetime(2026, 1, 1, tzinfo=UTC) + timedelta(days=d) for d in (start, end)]
+        return ("a", latitude, 139.0, *day, place_id, branch)
+
+    def test_links_ids_reissued_at_the_same_place(self):
+        links = history.link_facilities([self.stay("1", 0, 7), self.stay("2", 7, 14), self.stay("3", 21, None)])
+        self.assertEqual(links, {"2": "1", "3": "1"})
+
+    def test_does_not_link_other_places_long_gaps_or_overlaps(self):
+        stay = self.stay
+        self.assertEqual(history.link_facilities([stay("1", 0, 7), stay("2", 7, None, latitude=35.1)]), {})
+        self.assertEqual(history.link_facilities([stay("1", 0, 7), stay("2", 7 + history.CARRY_DAYS + 1, None)]), {})
+        self.assertEqual(history.link_facilities([stay("1", 0, 8), stay("2", 7, None)]), {})
+
+    def test_prefers_the_same_branch(self):
+        stay = self.stay
+        links = history.link_facilities(
+            [stay("1", 0, 7, "p"), stay("2", 0, 7, "q"), stay("3", 7, None, "q"), stay("4", 7, None, "p")]
+        )
+        self.assertEqual(links, {"3": "2", "4": "1"})
+
+    def test_returned_id_is_not_linked_to_one_listed_at_the_same_time(self):
+        stays = [self.stay("1", 0, 7), self.stay("2", 7, None), self.stay("1", 14, None)]
+        self.assertEqual(history.link_facilities(stays), {})
 
 
 class SameRunTest(unittest.TestCase):

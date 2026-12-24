@@ -11,6 +11,9 @@ models:
     - not_null
 - name: place_history
   columns:
+  - name: facility_id
+    data_tests:
+    - not_null
   - name: place_id
     data_tests:
     - not_null
