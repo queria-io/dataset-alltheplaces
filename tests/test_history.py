@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import duckdb
+from dbt.adapters.duckdb.environments.local import DuckDBCursorWrapper
 
 from pipelines import history
 
@@ -35,9 +36,9 @@ class Dbt:
 
 def connect():
     con = duckdb.connect()
-    con.execute(f"create table previous ({history.COLUMNS})")
+    con.execute(f"create table stg_place_history ({history.COLUMNS})")
     con.execute(
-        f"""insert into previous values
+        f"""insert into stg_place_history values
         ('a/1', {EARLIER}, null, 'a', 'X', 'B', '1', 35.0, 139.0),
         ('a/2', {EARLIER}, null, 'a', 'Y', 'B', '2', 35.0, 139.0),
         ('a/4', {EARLIER}, null, 'a', 'W', 'B', '4', 35.0, 139.0)"""
@@ -57,7 +58,9 @@ class PlaceHistoryModelTest(unittest.TestCase):
     def test_steps_previous_history_with_place(self):
         con = connect()
         model = load("mart/place_history.py")
-        rows = model.model(Dbt(con, {"stg_place_history": "previous", "place": "place"}), con)
+        # dbt が渡す session と同じもの。session.execute からは、モデルの中の変数が見えない
+        session = DuckDBCursorWrapper(con)
+        rows = model.model(Dbt(con, {"stg_place_history": "stg_place_history", "place": "place"}), session)
         got = {(r[1], r[5], r[3] is None) for r in rows.fetchall()}
         self.assertEqual(
             got,
@@ -73,7 +76,7 @@ class PlaceHistoryModelTest(unittest.TestCase):
     def test_kept_spiders_are_not_closed(self):
         con = connect()
         con.execute(f"create table current as {history.current_sql('place')}")
-        sql = history.step_sql("previous", "current", "now()", ["a"])
+        sql = history.step_sql("stg_place_history", "current", "now()", ["a"])
         closed = con.execute(f"select place_id from ({sql}) where valid_to is not null").fetchall()
         self.assertEqual(sorted(closed), [("a/4",)])
 
@@ -148,7 +151,7 @@ class SameRunTest(unittest.TestCase):
         con = connect()
         at = "timestamptz '2026-12-19 13:33:01+00'"
         con.execute(f"create table current as {history.current_sql('place')}")
-        con.execute(f"create table once as {history.step_sql('previous', 'current', at)}")
+        con.execute(f"create table once as {history.step_sql('stg_place_history', 'current', at)}")
         # 同じ時刻に、少し違う状態（a/3 が無い）をもう一度足す
         con.execute("create table current2 as select * from current where place_id <> 'a/3'")
         rows = con.execute(f"select * from ({history.step_sql('once', 'current2', at)})").fetchall()

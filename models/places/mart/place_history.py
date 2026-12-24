@@ -12,9 +12,8 @@ def model(dbt, session):
     current = session.sql(history.current_sql("place"))  # noqa: F841
     run_id = session.sql("select max(run_id) from place").fetchall()[0][0]
     at = f"timestamptz '{history.run_time(run_id).isoformat()}'"
-    session.execute(
-        f"create or replace temp table place_history_stepped as {history.step_sql('previous', 'current', at)}"
-    )
+    # session.execute は dbt の関数を経由するので、ここの変数（previous・current）が SQL から見えない
+    session.sql(f"create or replace temp table place_history_stepped as {history.step_sql('previous', 'current', at)}")
     return session.sql(
         f"{history.with_facilities(session, 'temp.place_history_stepped')} order by facility_id, valid_from"
     )
