@@ -46,6 +46,7 @@ contributors:
     url: https://github.com/alltheplaces/alltheplaces
     roles:
       - rightsHolder
+spatial_coverage: [JP]
 update_frequency: weekly
 schemas:
   - name: places
