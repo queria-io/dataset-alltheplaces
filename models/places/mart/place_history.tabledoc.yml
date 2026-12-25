@@ -9,22 +9,16 @@ description:
     - `place_id` は施設が同じでも変わることがあります。マクドナルドは実行のたびに全店の ID が変わります。`facility_id` は、ある ID が消えてから 8 週以内に同じスパイダーの別の ID が同じ位置に現れたとき、同じ施設としてつないだものです
     - 位置も ID も一度に変わった施設はつながらず、撤退と出店に見えます。1 つのスパイダーで同じ日に多くの施設が消えたときは、配布元の ID や座標の付け方の変化か、取得の失敗を疑ってください（日本郵便やヤマト運輸の 2026 年など）
     - 時刻は AllThePlaces の実行の開始時刻です。施設が実行に初めて現れた時刻・消えた時刻で、実際の開店・閉店の日とは違います
-    - 名称・ブランド・店舗名・位置のどれかが変わると、前の行を閉じて新しい行を足します
-    - ある時刻にあった施設は `valid_from <= 時刻 and (valid_to is null or valid_to > 時刻)` で絞れます
-    - スパイダーが取得できなかった週は、そのスパイダーの施設を閉じません（`places.place` と同じく最大 8 週）
-    - 2024 年までは月の最初の実行だけ、2025 年からは毎週の実行を読んでいます。最初の行は 2018 年ですが、日本のスパイダーは 2025 年までは十数本で、多くのチェーンは 2026 年から始まります
-    - 国をまたぐスパイダー（ユニクロなど）の日本の施設は、AllThePlaces が国別の集計を出している実行からです
+
+    そのほかの注意は、このテーブルのガイドにあります。
   en: |-
     Each row is the state of one facility while it was in AllThePlaces runs for a period. It was listed in this state from `valid_from` until just before `valid_to`. Rows where `valid_to` is NULL are the current state. To see when chains opened or closed locations, count by `facility_id`, not `place_id`.
 
-    - `place_id` can change for the same facility. McDonald's IDs change for every store on every run. `facility_id` links IDs of the same spider when a new ID appears at the same location within 8 weeks after another one disappeared.
-    - Facilities whose ID and location changed at once are not linked and look like a closure and an opening. When many facilities of one spider disappear on the same day, suspect a change in the source's IDs or coordinates, or a failed crawl (for example Japan Post and Yamato in 2026).
-    - Times are the start times of AllThePlaces runs: when a facility first appeared in or disappeared from a run. They differ from the actual opening and closing dates.
-    - When the name, brand, branch, or location changes, the previous row is closed and a new row is added.
-    - To list the facilities at a given time, filter with `valid_from <= time and (valid_to is null or valid_to > time)`.
-    - In weeks when a spider could not collect data, its facilities are not closed (up to 8 weeks, as in `places.place`).
-    - Up to 2024 only the first run of each month is read, and from 2025 every weekly run. The first rows are from 2018, but there were only a dozen or so spiders for Japan until 2025, and most chains start in 2026.
-    - Facilities in Japan from spiders covering several countries (such as Uniqlo) start from the runs for which AllThePlaces published per-country counts.
+    - `place_id` can change for the same facility. McDonald's IDs change for every store on every run. `facility_id` links IDs of the same spider when a new ID appears at the same location within 8 weeks after another one disappeared
+    - Facilities whose ID and location changed at once are not linked and look like a closure and an opening. When many facilities of one spider disappear on the same day, suspect a change in the source's IDs or coordinates, or a failed crawl (for example Japan Post and Yamato in 2026)
+    - Times are the start times of AllThePlaces runs: when a facility first appeared in or disappeared from a run. They differ from the actual opening and closing dates
+
+    Other notes are in the guide for this table.
 topics:
   - POI
   - 施設
