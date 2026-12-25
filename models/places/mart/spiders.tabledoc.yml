@@ -15,20 +15,44 @@ sources:
   - alltheplaces
 columns:
   - name: spider
-    title: スパイダー
-    description: AllThePlaces のスパイダーの名前。place の spider と同じ
+    title:
+      ja: スパイダー
+      en: Spider
+    description:
+      ja: AllThePlaces のスパイダーの名前。place の spider と同じ
+      en: Name of the AllThePlaces spider. Same as spider of place
   - name: place_count
-    title: 施設の数
-    description: place に入っている、このスパイダーの施設の数
+    title:
+      ja: 施設の数
+      en: Number of facilities
+    description:
+      ja: place に入っている、このスパイダーの施設の数
+      en: Number of facilities of this spider that are in place
   - name: store_count
-    title: 店舗の数
-    description: place_count のうち、無人の設備（is_unattended）を除いた数
+    title:
+      ja: 店舗の数
+      en: Number of stores
+    description:
+      ja: place_count のうち、無人の設備（is_unattended）を除いた数
+      en: place_count excluding unattended equipment (is_unattended)
   - name: run_id
-    title: 実行 ID
-    description: このスパイダーの施設を取得できた AllThePlaces の実行
+    title:
+      ja: 実行 ID
+      en: Run ID
+    description:
+      ja: このスパイダーの施設を取得できた AllThePlaces の実行
+      en: AllThePlaces run in which the facilities of this spider were obtained
   - name: run_date
-    title: 実行日
-    description: このスパイダーの施設を取得できた実行の開始日
+    title:
+      ja: 実行日
+      en: Run date
+    description:
+      ja: このスパイダーの施設を取得できた実行の開始日
+      en: Start date of the run in which the facilities of this spider were obtained
   - name: is_carried_over
-    title: 前の実行の行を使っている
-    description: 今回の実行で取得できず、前に取得できた実行の行を place に残しているとき true
+    title:
+      ja: 前の実行の行を使っている
+      en: Using a row from the previous run
+    description:
+      ja: 今回の実行で取得できず、前に取得できた実行の行を place に残しているとき true
+      en: true when data could not be obtained in this run and rows from an earlier successful run are kept in place

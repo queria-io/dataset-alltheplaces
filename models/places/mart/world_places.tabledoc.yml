@@ -23,63 +23,135 @@ sources:
 primary_key: [place_id]
 columns:
   - name: place_id
-    title: 施設 ID
-    description: スパイダー名と配布元の施設 ID を / でつないだもの。配布元が ID を変えることがあります。
+    title:
+      ja: 施設 ID
+      en: Facility ID
+    description:
+      ja: スパイダー名と配布元の施設 ID を / でつないだもの。配布元が ID を変えることがあります。
+      en: String joining the spider name and the distributor's facility ID with /. The distributor may change IDs.
   - name: spider
-    title: スパイダー名
-    description: 施設の情報を集めた配布元のスパイダー名。
+    title:
+      ja: スパイダー名
+      en: Spider name
+    description:
+      ja: 施設の情報を集めた配布元のスパイダー名。
+      en: Name of the distribution source spider that collected the facility information.
   - name: country
-    title: 国・地域コード
-    description: 配布元の addr:country を大文字にした英字2文字。配布元による推定を含み、欠落や英字2文字の形式に合わない値は NULL です。
+    title:
+      ja: 国・地域コード
+      en: Country/region code
+    description:
+      ja: 配布元の addr:country を大文字にした英字2文字。配布元による推定を含み、欠落や英字2文字の形式に合わない値は NULL です。
+      en: The distributor's addr:country converted to 2 uppercase letters. Includes estimates by the distributor; missing values and values not matching the 2-letter format are NULL.
   - name: name
-    title: 名称
+    title:
+      ja: 名称
+      en: Name
   - name: brand_name
-    title: ブランド
+    title:
+      ja: ブランド
+      en: Brand
   - name: brand_wikidata
-    title: ブランドの Wikidata ID
+    title:
+      ja: ブランドの Wikidata ID
+      en: Brand Wikidata ID
   - name: branch
-    title: 支店名
+    title:
+      ja: 支店名
+      en: Branch name
   - name: ref
-    title: 店舗番号
+    title:
+      ja: 店舗番号
+      en: Store number
   - name: category_key
-    title: 種類のキー
-    description: 施設を分類するタグのキー。例は shop と amenity です。
+    title:
+      ja: 種類のキー
+      en: Kind key
+    description:
+      ja: 施設を分類するタグのキー。例は shop と amenity です。
+      en: Key of the tag that classifies the facility. Examples are shop and amenity.
   - name: category
-    title: 種類
-    description: category_key に対応するタグの値。例は convenience と restaurant です。
+    title:
+      ja: 種類
+      en: Kind
+    description:
+      ja: category_key に対応するタグの値。例は convenience と restaurant です。
+      en: Tag value corresponding to category_key. Examples are convenience and restaurant.
   - name: full_address
-    title: 住所
+    title:
+      ja: 住所
+      en: Address
   - name: region
-    title: 州・県など
+    title:
+      ja: 州・県など
+      en: State, prefecture, etc.
   - name: locality
-    title: 市区町村など
+    title:
+      ja: 市区町村など
+      en: Municipality, etc.
   - name: postal_code
-    title: 郵便番号
+    title:
+      ja: 郵便番号
+      en: Postal code
   - name: phone
-    title: 電話番号
+    title:
+      ja: 電話番号
+      en: Phone number
   - name: website
-    title: Web サイト
+    title:
+      ja: Web サイト
+      en: Website
   - name: opening_hours
-    title: 営業時間
-    description: 配布元の営業日と時間帯。取得時点だけに適用される臨時の営業時間も含みます。
+    title:
+      ja: 営業時間
+      en: Business hours
+    description:
+      ja: 配布元の営業日と時間帯。取得時点だけに適用される臨時の営業時間も含みます。
+      en: Distributor's business days and hours. Includes temporary business hours that apply only at the time of retrieval.
   - name: end_date
-    title: 閉店情報
-    description: 配布元の end_date。閉店日が不明の場合は yes が入り、将来の閉店予定日が入る場合もあります。
+    title:
+      ja: 閉店情報
+      en: Closure information
+    description:
+      ja: 配布元の end_date。閉店日が不明の場合は yes が入り、将来の閉店予定日が入る場合もあります。
+      en: The distributor's end_date. Contains yes when the closing date is unknown, and may contain a planned future closing date.
   - name: operator
-    title: 運営者
+    title:
+      ja: 運営者
+      en: Operator
   - name: latitude
-    title: 緯度
+    title:
+      ja: 緯度
+      en: Latitude
   - name: longitude
-    title: 経度
+    title:
+      ja: 経度
+      en: Longitude
   - name: geometry
-    title: 位置
-    description: 施設の位置を表す POINT。有効な点座標がない施設は NULL です。
+    title:
+      ja: 位置
+      en: Position
+    description:
+      ja: 施設の位置を表す POINT。有効な点座標がない施設は NULL です。
+      en: POINT representing the facility location. NULL for facilities without valid point coordinates.
   - name: run_id
-    title: 実行 ID
-    description: 配布元が付けた実行 ID。
+    title:
+      ja: 実行 ID
+      en: Run ID
+    description:
+      ja: 配布元が付けた実行 ID。
+      en: Run ID assigned by the distributor.
   - name: run_date
-    title: 実行日
-    description: 配布元の実行開始日（UTC）。
+    title:
+      ja: 実行日
+      en: Run date
+    description:
+      ja: 配布元の実行開始日（UTC）。
+      en: Run start date of the distributor (UTC).
   - name: source_url
-    title: 配布ファイルの URL
-    description: この行を取り込んだ AllThePlaces の配布 ZIP の URL。
+    title:
+      ja: 配布ファイルの URL
+      en: URL of distributed file
+    description:
+      ja: この行を取り込んだ AllThePlaces の配布 ZIP の URL。
+      en: URL of the AllThePlaces distribution ZIP from which this row was imported.

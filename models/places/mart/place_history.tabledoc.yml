@@ -30,28 +30,60 @@ sources:
 spatial_coverage: [JP]
 columns:
   - name: facility_id
-    title: つないだ施設の ID
-    description: 同じ施設とみなした place_id のうち最初のもの。出店・撤退や施設の数はこの列で数える
+    title:
+      ja: つないだ施設の ID
+      en: Connected facility ID
+    description:
+      ja: 同じ施設とみなした place_id のうち最初のもの。出店・撤退や施設の数はこの列で数える
+      en: The first of the place_id values regarded as the same facility. Count openings, closures, and facilities using this column
   - name: place_id
-    title: 施設 ID
-    description: places.place の place_id。同じ施設でも実行ごとに変わることがある
+    title:
+      ja: 施設 ID
+      en: Facility ID
+    description:
+      ja: places.place の place_id。同じ施設でも実行ごとに変わることがある
+      en: place_id of places.place. May change from run to run even for the same facility
   - name: valid_from
-    title: 載り始めた時刻
-    description: この状態で実行に現れた AllThePlaces の実行の開始時刻
+    title:
+      ja: 載り始めた時刻
+      en: Time first listed
+    description:
+      ja: この状態で実行に現れた AllThePlaces の実行の開始時刻
+      en: Start time of the AllThePlaces run in which it appeared in this state
   - name: valid_to
-    title: 終わった時刻
-    description: 状態が変わったか実行から消えた AllThePlaces の実行の開始時刻。今の状態は NULL
+    title:
+      ja: 終わった時刻
+      en: End time of day
+    description:
+      ja: 状態が変わったか実行から消えた AllThePlaces の実行の開始時刻。今の状態は NULL
+      en: Start time of the AllThePlaces run in which the state changed or the item disappeared. NULL for the current state
   - name: spider
-    title: スパイダー名
+    title:
+      ja: スパイダー名
+      en: Spider name
   - name: name
-    title: 名称
+    title:
+      ja: 名称
+      en: Name
   - name: brand_name
-    title: ブランド
+    title:
+      ja: ブランド
+      en: Brand
   - name: branch
-    title: 店舗名
+    title:
+      ja: 店舗名
+      en: Store name
   - name: latitude
-    title: 緯度
-    description: 小数 6 桁に丸めた値
+    title:
+      ja: 緯度
+      en: Latitude
+    description:
+      ja: 小数 6 桁に丸めた値
+      en: Value rounded to 6 decimal places
   - name: longitude
-    title: 経度
-    description: 小数 6 桁に丸めた値
+    title:
+      ja: 経度
+      en: Longitude
+    description:
+      ja: 小数 6 桁に丸めた値
+      en: Value rounded to 6 decimal places

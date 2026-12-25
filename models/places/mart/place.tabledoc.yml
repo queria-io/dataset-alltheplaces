@@ -29,68 +29,152 @@ sources:
 spatial_coverage: [JP]
 columns:
   - name: place_id
-    title: 施設 ID
-    description: spider と AllThePlaces の ID を / で結合した文字列。このテーブルで一意
+    title:
+      ja: 施設 ID
+      en: Facility ID
+    description:
+      ja: spider と AllThePlaces の ID を / で結合した文字列。このテーブルで一意
+      en: String joining the spider and the AllThePlaces ID with /. Unique in this table
   - name: spider
-    title: スパイダー名
-    description: 施設を集めたスパイダー。日本向けは _jp で終わる（seven_eleven_jp など）
+    title:
+      ja: スパイダー名
+      en: Spider name
+    description:
+      ja: 施設を集めたスパイダー。日本向けは _jp で終わる（seven_eleven_jp など）
+      en: Spider that collected the facility. Those for Japan end in _jp (seven_eleven_jp, etc.)
   - name: brand_name
-    title: ブランド
-    description: brand:ja、無ければ brand。チェーンに属さない施設は NULL
+    title:
+      ja: ブランド
+      en: Brand
+    description:
+      ja: brand:ja、無ければ brand。チェーンに属さない施設は NULL
+      en: brand:ja, or brand if absent. NULL for facilities that do not belong to a chain
   - name: brand_name_en
-    title: ブランド（英語）
+    title:
+      ja: ブランド（英語）
+      en: Brand (English)
   - name: brand_wikidata
-    title: ブランドの Wikidata ID
-    description: 表記の違うブランド名をまとめるときのキー（セブン-イレブンは Q259340）
+    title:
+      ja: ブランドの Wikidata ID
+      en: Brand Wikidata ID
+    description:
+      ja: 表記の違うブランド名をまとめるときのキー（セブン-イレブンは Q259340）
+      en: Key for grouping brand names with different spellings (Seven-Eleven is Q259340)
   - name: name
-    title: 名称
-    description: name:ja、無ければ name。ブランド名だけのことが多く、店舗名は branch にある
+    title:
+      ja: 名称
+      en: Name
+    description:
+      ja: name:ja、無ければ name。ブランド名だけのことが多く、店舗名は branch にある
+      en: name:ja, or name if absent. Often only the brand name, with the store name in branch
   - name: branch
-    title: 店舗名
-    description: 支店名・店舗名（「南７条」「日野駅前店」など）
+    title:
+      ja: 店舗名
+      en: Store name
+    description:
+      ja: 支店名・店舗名（「南７条」「日野駅前店」など）
+      en: Branch or store name (e.g. "南７条" (Minami 7-jo), "日野駅前店" (Hino Station front store))
   - name: ref
-    title: 店舗番号
-    description: 各社が振る店舗コード
+    title:
+      ja: 店舗番号
+      en: Store number
+    description:
+      ja: 各社が振る店舗コード
+      en: Store code assigned by each company
   - name: category_key
-    title: 種類のキー
-    description: OpenStreetMap のキー（shop / amenity / leisure など）
+    title:
+      ja: 種類のキー
+      en: Kind key
+    description:
+      ja: OpenStreetMap のキー（shop / amenity / leisure など）
+      en: OpenStreetMap key (shop / amenity / leisure, etc.)
   - name: category
-    title: 種類
-    description: category_key の値（convenience・chemist・fast_food など）
+    title:
+      ja: 種類
+      en: Kind
+    description:
+      ja: category_key の値（convenience・chemist・fast_food など）
+      en: Value of category_key (convenience, chemist, fast_food, etc.)
   - name: is_unattended
-    title: 無人の設備
-    description: 自動販売機・ATM・郵便ポスト・AED などの無人の設備なら true
+    title:
+      ja: 無人の設備
+      en: Unstaffed equipment
+    description:
+      ja: 自動販売機・ATM・郵便ポスト・AED などの無人の設備なら true
+      en: true for unattended equipment such as vending machines, ATMs, mailboxes and AEDs
   - name: full_address
-    title: 住所
-    description: addr:full、無ければ都道府県・市区町村・番地。表記はスパイダーごとに違う
+    title:
+      ja: 住所
+      en: Address
+    description:
+      ja: addr:full、無ければ都道府県・市区町村・番地。表記はスパイダーごとに違う
+      en: addr:full, or else prefecture, municipality and street number. Notation differs by spider
   - name: postal_code
-    title: 郵便番号
+    title:
+      ja: 郵便番号
+      en: Postal code
   - name: prefecture
-    title: 都道府県
-    description: addr:province か addr:state。入っていないスパイダーが多い
+    title:
+      ja: 都道府県
+      en: Prefecture
+    description:
+      ja: addr:province か addr:state。入っていないスパイダーが多い
+      en: addr:province or addr:state. Missing in many spiders
   - name: city_and_county
-    title: 市区町村
-    description: 入っていないスパイダーが多い
+    title:
+      ja: 市区町村
+      en: Municipality
+    description:
+      ja: 入っていないスパイダーが多い
+      en: Many spiders do not fill it in
   - name: phone
-    title: 電話番号
+    title:
+      ja: 電話番号
+      en: Phone number
   - name: website
-    title: Web サイト
-    description: 各社の店舗ページ
+    title:
+      ja: Web サイト
+      en: Website
+    description:
+      ja: 各社の店舗ページ
+      en: Store page of each company
   - name: opening_hours
-    title: 営業時間
-    description: OpenStreetMap の opening_hours の書式（Mo-Fr 09:00-21:00 など）
+    title:
+      ja: 営業時間
+      en: Business hours
+    description:
+      ja: OpenStreetMap の opening_hours の書式（Mo-Fr 09:00-21:00 など）
+      en: OpenStreetMap opening_hours format (such as Mo-Fr 09:00-21:00)
   - name: operator
-    title: 運営者
+    title:
+      ja: 運営者
+      en: Operator
   - name: latitude
-    title: 緯度
+    title:
+      ja: 緯度
+      en: Latitude
   - name: longitude
-    title: 経度
+    title:
+      ja: 経度
+      en: Longitude
   - name: geometry
-    title: 位置
-    description: 施設の位置を表す POINT
+    title:
+      ja: 位置
+      en: Position
+    description:
+      ja: 施設の位置を表す POINT
+      en: POINT representing the facility location
   - name: run_id
-    title: 実行 ID
-    description: 取り込んだ AllThePlaces の実行。実行の開始日時（UTC）
+    title:
+      ja: 実行 ID
+      en: Run ID
+    description:
+      ja: 取り込んだ AllThePlaces の実行。実行の開始日時（UTC）
+      en: AllThePlaces run that was imported. Start date and time of the run (UTC)
   - name: run_date
-    title: 実行日
-    description: 実行の開始日。各社のサイトを取得したのは、この日から数日以内
+    title:
+      ja: 実行日
+      en: Run date
+    description:
+      ja: 実行の開始日。各社のサイトを取得したのは、この日から数日以内
+      en: Start date of the run. Each company's site was retrieved within several days of this date
