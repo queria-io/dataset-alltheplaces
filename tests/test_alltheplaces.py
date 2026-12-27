@@ -31,6 +31,17 @@ def feature(place_id, country, coords, **extra):
     }
 
 
+class TestLatestRun(unittest.TestCase):
+    def test_a_run_that_finished_late_does_not_replace_a_newer_one(self):
+        runs = [
+            {"run_id": "2026-12-19-13-33-01", "output_url": "https://data.example.com/b.zip", "spiders": 2},
+            {"run_id": "2026-12-12-13-32-53", "output_url": "https://data.example.com/a.zip", "spiders": 2},
+            {"run_id": "2026-12-26-13-33-00"},
+        ]
+        with patch.object(alltheplaces, "_open", return_value=json.dumps(runs).encode()):
+            self.assertEqual(alltheplaces.latest_run()["run_id"], "2026-12-19-13-33-01")
+
+
 class TestPlaces(unittest.TestCase):
     def test_extract_both_tables_from_one_archive(self):
         data = {

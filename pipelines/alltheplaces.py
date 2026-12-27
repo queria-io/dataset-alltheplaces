@@ -17,7 +17,7 @@ from shared.fetch import download, fetch, replacing
 logger = logging.getLogger("pipelines")
 
 USER_AGENT = "dataset-alltheplaces (+https://github.com/queria-io/dataset-alltheplaces)"
-LATEST_URL = "https://data.alltheplaces.xyz/runs/latest.json"
+HISTORY_URL = "https://data.alltheplaces.xyz/runs/history.json"
 
 OUTPUT_DIR = Path("data/places")
 
@@ -47,7 +47,9 @@ def _open(url: str) -> bytes:
 
 
 def latest_run() -> dict:
-    run = json.loads(_open(LATEST_URL))
+    """配布物のそろった実行のうち、開始が最も新しいもの。latest.json は最後に終わった実行を指し、
+    長引いた前の週の実行に戻ることがあるので使わない。"""
+    run = max((r for r in json.loads(_open(HISTORY_URL)) if r.get("output_url")), key=lambda r: r["run_id"])
     logger.info("AllThePlaces run %s (%d spiders)", run["run_id"], run["spiders"])
     return run
 

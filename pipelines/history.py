@@ -22,6 +22,7 @@ from urllib.request import Request, urlopen
 import ijson
 
 from pipelines.alltheplaces import (
+    HISTORY_URL,
     JAPAN_BBOX,
     REQUEST_TIMEOUT,
     USER_AGENT,
@@ -33,7 +34,6 @@ from shared.fetch import RangeFile, RangeNotSupported
 
 logger = logging.getLogger("pipelines")
 
-HISTORY_URL = "https://data.alltheplaces.xyz/runs/history.json"
 STATE = ("spider", "name", "brand_name", "branch", "latitude", "longitude")
 COLUMNS = (
     "place_id varchar, valid_from timestamptz, valid_to timestamptz, spider varchar, name varchar,"
