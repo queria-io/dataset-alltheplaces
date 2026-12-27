@@ -14,22 +14,40 @@ description:
     Source: AllThePlaces (CC0 1.0). Processed by Queria.
 image: cover.png
 topics:
-  - POI
-  - 施設
-  - 店舗
-  - チェーン店
-  - ブランド
-  - コンビニ
-  - ドラッグストア
-  - 飲食店
-  - ガソリンスタンド
-  - 郵便局
-  - ATM
-  - 自動販売機
-  - AED
-  - 地図
-  - GIS
-  - OpenStreetMap
+  ja:
+    - POI
+    - 施設
+    - 店舗
+    - チェーン店
+    - ブランド
+    - コンビニ
+    - ドラッグストア
+    - 飲食店
+    - ガソリンスタンド
+    - 郵便局
+    - ATM
+    - 自動販売機
+    - AED
+    - 地図
+    - GIS
+    - OpenStreetMap
+  en:
+    - POI
+    - facilities
+    - stores
+    - chain stores
+    - brands
+    - convenience stores
+    - drugstores
+    - restaurants
+    - gas stations
+    - post offices
+    - ATM
+    - vending machines
+    - AED
+    - maps
+    - GIS
+    - OpenStreetMap
 language: ja
 licenses:
   - CC0-1.0
