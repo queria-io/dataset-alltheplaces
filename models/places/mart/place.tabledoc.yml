@@ -24,6 +24,7 @@ topics:
   - チェーン店
   - ブランド
   - GIS
+primary_key: [place_id]
 sources:
   - alltheplaces
 spatial_coverage: [JP]

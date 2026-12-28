@@ -11,6 +11,7 @@ description:
     The number of facilities in Japan for each spider (the program that collects data for one chain), and the run from which they were collected. Each row is one spider.
 
     - A spider can temporarily fail to collect data in a given week, for example when the target site changes or blocks access. If a spider's count in the current run is less than half of its count in the previous table (applies to spiders that had at least 20 rows), the previous rows stay in `place` for up to 8 weeks after the last successful run. While that applies, `is_carried_over` is true.
+primary_key: [spider]
 sources:
   - alltheplaces
 columns:
