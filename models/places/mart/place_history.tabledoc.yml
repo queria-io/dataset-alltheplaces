@@ -25,6 +25,7 @@ topics:
   - 店舗
   - チェーン店
   - 履歴
+primary_key: [facility_id, valid_from]
 sources:
   - alltheplaces
 spatial_coverage: [JP]
