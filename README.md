@@ -75,7 +75,7 @@ uv sync
 bash scripts/build.sh
 ```
 
-`main.py` が AllThePlaces の[実行の一覧](https://data.alltheplaces.xyz/runs/history.json)から、開始が最も新しい実行を選び、配布 ZIP を一度取得して、GeoJSON を1地点ずつ読みます。途中で壊れているファイルはスパイダー単位で除きます。日本向けの抽出条件に使うスパイダー名は、配布元の実行統計（`stats/_insights.json`）から取得します。世界表の中間ファイルは gzip で圧縮し、配布 ZIP は抽出が終わった時点で削除します。そのあと dbt build で各テーブルを作り直します。必要なディスク容量には、抽出時の配布 ZIP と中間ファイル、およびビルド時のテーブル出力が含まれます。
+`main.py` が AllThePlaces の[実行の一覧](https://data.alltheplaces.xyz/runs/history.json)から、開始が最も新しい実行を選び、配布 ZIP を一度取得して、GeoJSON を1地点ずつ読みます。途中で壊れているファイルはスパイダー単位で除きます。件数が公開中の表の半分に満たないスパイダー（公開中に 20 件以上あるもの）は、取得が欠けたとみなし、`places.place`・`places.world_places` とも公開中の表の行を最大 8 週残します。日本向けの抽出条件に使うスパイダー名は、配布元の実行統計（`stats/_insights.json`）から取得します。世界表の中間ファイルは gzip で圧縮し、配布 ZIP は抽出が終わった時点で削除します。そのあと dbt build で各テーブルを作り直します。必要なディスク容量には、抽出時の配布 ZIP と中間ファイル、およびビルド時のテーブル出力が含まれます。
 
 AllThePlaces は毎週土曜に実行を始め、配布物がそろうのは水曜ごろです。Sync は毎週金曜 04:00（JST）に取得し直します。
 

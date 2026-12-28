@@ -7,10 +7,14 @@ description:
     AllThePlaces の配布ファイルに収録された世界の施設です。1 行が配布元の 1 施設で、名称・ブランド・種類・住所・座標を持ちます。店舗のほか、ATM や駐車場なども含みます。
 
     名称、ブランド、運営者、施設の種類のいずれかがある行を収録します。同じ施設を複数のスパイダーが収録すると、別の行になります。国コードや座標のない施設も含みます。
+
+    スパイダーが一時的に取得できなくなった週は、そのスパイダーの行を、前に取得できた実行のまま最大 8 週残します。古い行は `run_date` で判別できます。
   en: |-
     Facilities worldwide included in the AllThePlaces distribution files. Each row is one facility from the source, with its name, brand, type, address, and coordinates. Besides stores, it includes ATMs, parking lots, and other facilities.
 
     A row is included if it has at least one of a name, brand, operator, or facility type. When several spiders collect the same facility, each one produces its own row. Facilities without a country code or coordinates are also included.
+
+    When a spider temporarily cannot collect data in a given week, its rows from the last successful run are kept for up to 8 weeks. Stale rows can be identified by `run_date`.
 topics:
   - POI
   - 施設

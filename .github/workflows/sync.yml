@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "models/**"
+      - "macros/**"
       - "tests/**"
       - "pipelines/**"
       - "main.py"
