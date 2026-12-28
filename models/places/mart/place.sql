@@ -84,22 +84,9 @@ from tagged
 {%- if published %}
 ,
 
-current_count as (
-    select spider, count(*) as n from current_run group by spider
-),
-
-published_count as (
-    select spider, count(*) as n, max(run_date) as last_run_date from {{ published }} group by spider
-),
-
 -- 今回の取得が欠けたスパイダー
 carried as (
-    select p.spider
-    from published_count as p
-    left join current_count as c using (spider)
-    where p.n >= 20
-        and coalesce(c.n, 0) < 0.5 * p.n
-        and p.last_run_date >= (select max(run_date) from current_run) - interval 56 day
+    {{ carried_spiders(published, 'current_run') }}
 )
 
 select * from current_run

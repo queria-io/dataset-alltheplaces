@@ -99,7 +99,9 @@ class TestPlaces(unittest.TestCase):
                     ("mart", "world_places"),
                 ):
                     template = jinja.from_string((PLACES_MODELS / layer / f"{model}.sql").read_text())
-                    sql = template.render(config=lambda **_options: "", ref=lambda name: name)
+                    sql = template.render(
+                        config=lambda **_options: "", ref=lambda name: name, load_relation=lambda _table: None, this=None
+                    )
                     connection.execute(f"CREATE VIEW {model} AS {sql}")
                 world = connection.execute(
                     "SELECT place_id, country, name, st_astext(geometry), run_date, source_url, end_date FROM world_places"
@@ -113,3 +115,40 @@ class TestPlaces(unittest.TestCase):
             self.assertEqual(by_id["chain_global/unknown"][0], None)
             self.assertIn("other/not_selected_in_japan", by_id)
             self.assertTrue(all(row[4].isoformat() == "2026-11-28" and row[5] == RUN["output_url"] for row in world))
+
+
+class TestCarriedSpiders(unittest.TestCase):
+    def test_world_places_keeps_the_published_rows_of_spiders_the_run_lost(self):
+        macro = Environment().from_string((PLACES_MODELS.parents[1] / "macros/carried_spiders.sql").read_text())
+        model = Environment().from_string((PLACES_MODELS / "mart/world_places.sql").read_text())
+        sql = model.render(
+            ref=lambda name: name,
+            this="published",
+            load_relation=lambda table: table,
+            carried_spiders=macro.module.carried_spiders,
+        )
+        with duckdb.connect() as connection:
+            for table, run, counts in (
+                ("published", "2026-12-12", {"lost": 40, "halved": 40, "smaller": 40, "few": 19}),
+                ("stg_place_world", "2026-12-19", {"halved": 19, "smaller": 20, "new": 1}),
+            ):
+                rows = ", ".join(f"('{spider}', {n})" for spider, n in counts.items())
+                connection.execute(
+                    f"create table {table} as select spider || '/' || i as place_id, spider, date '{run}' as run_date"
+                    f" from (values {rows}) as s (spider, n), unnest(range(n)) as r (i)"
+                )
+            connection.execute(
+                "insert into published select 'old/' || i, 'old', date '2026-10-01' from range(40) as r (i)"
+            )
+            counted = connection.execute(
+                f"select spider, count(*), min(run_date)::varchar from ({sql}) group by spider order by spider"
+            ).fetchall()
+        self.assertEqual(
+            counted,
+            [
+                ("halved", 40, "2026-12-12"),
+                ("lost", 40, "2026-12-12"),
+                ("new", 1, "2026-12-19"),
+                ("smaller", 20, "2026-12-19"),
+            ],
+        )
