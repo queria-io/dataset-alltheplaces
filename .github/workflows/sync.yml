@@ -13,8 +13,9 @@ on:
       - "profiles.yml"
       - "packages.yml"
       - "scripts/**"
-      # 説明 (tabledoc.yml・<model>.tabledoc.yml・Markdown) だけの変更は、ビルドを回さずに説明の新しいバージョンを作る
-      - "tabledoc.yml"
+      # 説明 (datapackage.json・*.fdl.yml・Markdown) だけの変更は、ビルドを回さずに説明の新しいバージョンを作る
+      - "datapackage.json"
+      - "schemas/**"
       - "cover.png"
       - "**.md"
       - "pyproject.toml"
