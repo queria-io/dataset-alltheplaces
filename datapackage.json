@@ -1,0 +1,88 @@
+{
+  "name": "alltheplaces",
+  "title": {
+    "ja": "AllThePlaces",
+    "en": "AllThePlaces"
+  },
+  "description": {
+    "ja": "AllThePlaces が各社の公式サイトから集めた、世界のチェーン店・郵便局・ATM・自動販売機などの施設データです。日本向けのテーブルと世界のテーブルを毎週更新します。\n\n出典：AllThePlaces（CC0 1.0）。Queria が加工したものです。",
+    "en": "Facility data from AllThePlaces, collected from the official websites of companies worldwide: chain stores, post offices, ATMs, vending machines, and more. The tables for Japan and for the world are updated weekly.\n\nSource: AllThePlaces (CC0 1.0). Processed by Queria."
+  },
+  "image": "cover.png",
+  "topics": {
+    "ja": [
+      "POI",
+      "施設",
+      "店舗",
+      "チェーン店",
+      "ブランド",
+      "コンビニ",
+      "ドラッグストア",
+      "飲食店",
+      "ガソリンスタンド",
+      "郵便局",
+      "ATM",
+      "自動販売機",
+      "AED",
+      "地図",
+      "GIS",
+      "OpenStreetMap"
+    ],
+    "en": [
+      "POI",
+      "facilities",
+      "stores",
+      "chain stores",
+      "brands",
+      "convenience stores",
+      "drugstores",
+      "restaurants",
+      "gas stations",
+      "post offices",
+      "ATM",
+      "vending machines",
+      "AED",
+      "maps",
+      "GIS",
+      "OpenStreetMap"
+    ]
+  },
+  "language": "ja",
+  "licenses": [
+    "CC0-1.0"
+  ],
+  "sources": [
+    {
+      "id": "alltheplaces",
+      "title": "AllThePlaces",
+      "url": "https://www.alltheplaces.xyz/"
+    },
+    {
+      "id": "alltheplaces-2",
+      "title": "AllThePlaces（スパイダーのソースコード）",
+      "url": "https://github.com/alltheplaces/alltheplaces"
+    }
+  ],
+  "contributors": [
+    {
+      "id": "alltheplaces",
+      "title": "AllThePlaces contributors",
+      "url": "https://github.com/alltheplaces/alltheplaces",
+      "roles": [
+        "rightsHolder"
+      ]
+    }
+  ],
+  "spatial_coverage": [
+    "JP"
+  ],
+  "update_frequency": "weekly",
+  "$schema": "https://fdl.queria.io/schemas/dataset/v1.json",
+  "fdl:id": "01a2b5de-9aed-7c08-9157-7539b01af723",
+  "repository": "https://github.com/queria-io/dataset-alltheplaces",
+  "fdl:undescribed": "hidden",
+  "fdl:dbt": {
+    "manifest": "target/manifest.json",
+    "sql": true
+  }
+}

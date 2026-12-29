@@ -1,4 +1,5 @@
-$schema: https://tabledoc.queria.io/schemas/table/v1.json
+$schema: https://fdl.queria.io/schemas/table/v1.json
+table: places.spiders
 title:
   ja: スパイダーごとの施設の数
   en: Facility counts by spider
